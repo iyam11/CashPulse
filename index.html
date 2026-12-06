@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Finance Intelligence System — Executive Suite</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#172033',
+              925: '#0b1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Toast Notification Container (No alert() used) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- ==================== VERTICAL SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col justify-between border-r border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      
+      <!-- Top Brand & Navigation -->
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between mb-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-600 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 text-white font-display font-extrabold text-lg">
+              PF
+            </div>
+            <div>
+              <h1 class="font-display font-bold text-white text-base leading-tight tracking-tight">CashPulse System</h1>
+              <p class="text-[11px] text-slate-400 font-medium">Executive Decision Suite</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div class="mb-6">
+          <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Modul Analitik</p>
+          <nav class="space-y-1.5">
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/25">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <div class="text-left">
+                <div class="leading-tight">Overview Keuangan</div>
+                <div class="text-[10px] opacity-80 font-normal">KPI, Tren &amp; Transaksi</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('prediction')" id="nav-prediction" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              <div class="text-left">
+                <div class="leading-tight">Prediction &amp; MAPE</div>
+                <div class="text-[10px] text-slate-400 font-normal">Peramalan MA-7 &amp; SES</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('optimization')" id="nav-optimization" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <div class="text-left">
+                <div class="leading-tight">Optimization &amp; Adapt</div>
+                <div class="text-[10px] text-slate-400 font-normal">Simulasi Skenario &amp; Alokasi</div>
+              </div>
+            </button>
+
+            <button onclick="switchTab('tableau')" id="nav-tableau" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <div class="text-left">
+                <div class="leading-tight">Tableau Public Live</div>
+                <div class="text-[10px] text-slate-400 font-normal">Dashboard Cloud Embed</div>
+              </div>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Data & Collaboration Tools -->
+        <div class="pt-5 border-t border-slate-800">
+          <p class="px-3 mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Data &amp; Kolaborasi CSV</p>
+          <div class="space-y-2">
+            <label class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 cursor-pointer transition-colors">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span>Import CSV (Google Sheets)</span>
+              <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCSVImport(event)" />
+            </label>
+
+            <button onclick="exportCSV()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 transition-colors">
+              <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Export Data ke CSV</span>
+            </button>
+
+            <button onclick="downloadTemplateCSV()" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 border border-slate-800 text-xs font-medium text-slate-300 transition-colors">
+              <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Unduh Template CSV</span>
+            </button>
+
+            <button onclick="confirmResetData()" class="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl hover:bg-rose-950/60 text-xs font-medium text-rose-400 transition-colors">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Reset ke Default (Sep–Des)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Status Card -->
+      <div class="p-4 border-t border-slate-800 bg-slate-925/60">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-400">Penyimpanan Lokal</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Auto-Save Aktif
+          </span>
+        </div>
+        <p id="sidebarTxCount" class="text-[11px] text-slate-400">Memuat dataset Sep–Des 2026...</p>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- Top Executive Header -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" aria-label="Buka Menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 id="headerTitle" class="font-display font-bold text-slate-900 text-lg sm:text-xl tracking-tight">Overview Keuangan (Sep – Des 2026)</h2>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                  Live Analytics
+                </span>
+              </div>
+              <p id="headerSubtitle" class="text-xs text-slate-500">Ringkasan arus kas, progres tabungan terkunci, dan distribusi saldo rekening</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <!-- Google Sheets 2-Way Sync Status & Button -->
+            <button onclick="openGsheetModal()" id="gsheetHeaderBtn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 text-xs font-semibold transition-all" title="Konfigurasi 2-Way Sync Google Sheets">
+              <span id="gsheetStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="gsheetStatusText" class="hidden md:inline">Offline Mode</span>
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+
+            <a href="https://public.tableau.com/app/profile/muhammad.ilham8725/viz/shared/4NXBS4C4C" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+              <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              <span>Tableau Public</span>
+            </a>
+
+            <button onclick="openTxModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-600/25 transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+              <span>Tambah Transaksi</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- MODULE 1: OVERVIEW KEUANGAN                               -->
+        <!-- ========================================================= -->
+        <section id="tab-overview" class="tab-panel space-y-6">
+          
+          <!-- 4 Executive KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Card 1: Total Pemasukan -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pemasukan</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
+                </div>
+              </div>
+              <div id="kpiPemasukan" class="font-display font-extrabold text-2xl text-emerald-600 tracking-tight">Rp 6.323.000</div>
+              <p id="kpiPemasukanSub" class="mt-1.5 text-xs text-slate-500">Akumulasi dana masuk Sep – Des 2026</p>
+            </div>
+
+            <!-- Card 2: Total Pengeluaran -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pengeluaran</span>
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
+                </div>
+              </div>
+              <div id="kpiPengeluaran" class="font-display font-extrabold text-2xl text-rose-600 tracking-tight">Rp 3.269.000</div>
+              <p id="kpiPengeluaranSub" class="mt-1.5 text-xs text-slate-500">Rasio belanja 51,7% dari pemasukan</p>
+            </div>
+
+            <!-- Card 3: Sisa Saldo -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sisa Saldo</span>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </div>
+              </div>
+              <div id="kpiSaldo" class="font-display font-extrabold text-2xl text-blue-600 tracking-tight">Rp 3.054.000</div>
+              <p class="mt-1.5 text-xs font-medium text-slate-600 flex items-center gap-1">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+                Terkunci di Tabungan — Bebas Pakai: Rp 0
+              </p>
+            </div>
+
+            <!-- Card 4: Target Tabungan -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Target Tabungan</span>
+                <span id="kpiTargetPct" class="px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">61,1%</span>
+              </div>
+              <div class="flex items-baseline justify-between mb-2">
+                <span id="kpiTargetNominal" class="font-display font-bold text-base text-slate-800">Rp 5.000.000</span>
+                <span id="kpiTargetKurang" class="text-[11px] text-slate-500">Kurang Rp 1.946.000</span>
+              </div>
+              <!-- Progress Bar -->
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+                <div id="kpiTargetBar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 61.1%"></div>
+              </div>
+              <div id="kpiTargetStatus" class="text-[11px] font-semibold text-amber-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>PROSES: Pertahankan Setoran Rutin</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Trend Line Chart -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Tren Harian Arus Kas (Sep – Des 2026)</h3>
+                <p class="text-xs text-slate-500">Perbandingan fluktuasi pemasukan harian vs pengeluaran harian</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-medium">
+                <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-full bg-emerald-500"></span> Pemasukan</span>
+                <span class="flex items-center gap-1.5 text-slate-600"><span class="w-3 h-3 rounded-full bg-rose-500"></span> Pengeluaran</span>
+              </div>
+            </div>
+            <div class="relative h-64 sm:h-72 w-full">
+              <canvas id="dailyTrendChart"></canvas>
+            </div>
+          </div>
+
+          <!-- 3 Interactive Donut/Pie Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Chart 1: Pengeluaran per Kategori -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+              <div class="mb-3">
+                <h3 class="font-display font-bold text-slate-900 text-sm">Proporsi Pengeluaran per Kategori</h3>
+                <p class="text-[11px] text-slate-500">Hanya transaksi keluar aktif (&gt; Rp 0)</p>
+              </div>
+              <div class="relative h-56 w-full flex-1">
+                <canvas id="expensePieChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Sumber Pemasukan -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+              <div class="mb-3">
+                <h3 class="font-display font-bold text-slate-900 text-sm">Proporsi Sumber Pemasukan</h3>
+                <p class="text-[11px] text-slate-500">Komposisi dana masuk berdasarkan kategori</p>
+              </div>
+              <div class="relative h-56 w-full flex-1">
+                <canvas id="incomePieChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 3: Distribusi Arus Dana (SeaBank vs Cash) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col">
+              <div class="mb-3">
+                <h3 class="font-display font-bold text-slate-900 text-sm">Distribusi Arus Dana (Rekening)</h3>
+                <p class="text-[11px] text-slate-500">Proporsi masuk SeaBank (89,01%) vs Cash (10,99%)</p>
+              </div>
+              <div class="relative h-56 w-full flex-1">
+                <canvas id="accountPieChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction History Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Riwayat Transaksi Lengkap</h3>
+                <p id="txTableSummary" class="text-xs text-slate-500">Menampilkan semua transaksi yang tersimpan</p>
+              </div>
+
+              <!-- Search & Filter Controls -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="relative flex-1 sm:flex-initial">
+                  <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input type="text" id="searchInput" oninput="renderTransactionsTable()" placeholder="Cari kategori / ket..." class="w-full sm:w-56 pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+                </div>
+
+                <select id="typeFilter" onchange="renderTransactionsTable()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="ALL">Semua Tipe</option>
+                  <option value="Masuk">Pemasukan (Masuk)</option>
+                  <option value="Keluar">Pengeluaran (Keluar)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4 sm:px-6">Tanggal</th>
+                    <th class="py-3.5 px-4">Tipe</th>
+                    <th class="py-3.5 px-4">Kategori</th>
+                    <th class="py-3.5 px-4">Keterangan</th>
+                    <th class="py-3.5 px-4">Lokasi Saldo</th>
+                    <th class="py-3.5 px-4 text-right">Nominal (Rp)</th>
+                    <th class="py-3.5 px-4 sm:px-6 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Rendered dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 2: PREDICTION & MAPE (30 HARI)                     -->
+        <!-- ========================================================= -->
+        <section id="tab-prediction" class="tab-panel hidden space-y-6">
+          
+          <!-- 4 Forecast KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Proyeksi Pemasukan (30 Hr)</span>
+              <div id="predIncomeVal" class="mt-2 font-display font-extrabold text-2xl text-emerald-600">Rp 852.857</div>
+              <p class="mt-1 text-xs text-slate-500">Model terpilih: Moving Average (MA-7)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Proyeksi Pengeluaran (30 Hr)</span>
+              <div id="predExpenseVal" class="mt-2 font-display font-extrabold text-2xl text-rose-600">Rp 434.315</div>
+              <p class="mt-1 text-xs text-slate-500">Model terpilih: Moving Average (MA-7)</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Proyeksi Sisa Saldo</span>
+              <div id="predNetVal" class="mt-2 font-display font-extrabold text-2xl text-indigo-600">Rp 418.542</div>
+              <p class="mt-1 text-xs text-slate-500">Surplus bersih bulan berikutnya</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Target Bulanan (Rp 380.200)</span>
+              <div id="predStatusBadge" class="mt-2 font-display font-extrabold text-xl text-emerald-600">SAFE (+Rp 38.342)</div>
+              <p id="predStatusSub" class="mt-1 text-xs text-slate-500">Surplus melampaui wajib nabung bulanan</p>
+            </div>
+          </div>
+
+          <!-- Forecast Comparison & MAPE Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Line Chart: Aktual vs MA-7 vs SES -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-slate-900 text-base">Peramalan Harian 30 Hari: Aktual vs MA-7 vs SES</h3>
+                  <p class="text-xs text-slate-500">Simulasi proyeksi arus kas harian bulan berikutnya</p>
+                </div>
+                <select id="forecastMetricSelect" onchange="renderPredictionCharts()" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50">
+                  <option value="expense">Fokus: Pengeluaran Harian</option>
+                  <option value="income">Fokus: Pemasukan Harian</option>
+                </select>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="forecastLineChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Bar Chart: MAPE Comparison -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-slate-900 text-base">Evaluasi Akurasi MAPE (%)</h3>
+                <p class="text-xs text-slate-500 mb-4">Semakin kecil persentase error, semakin akurat model</p>
+              </div>
+              <div class="relative h-60 w-full">
+                <canvas id="mapeBarChart"></canvas>
+              </div>
+              <div class="mt-4 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900">
+                <strong>Rekomendasi Sistem:</strong> Model <strong>MA-7</strong> unggul dengan error terendah (<strong>8,81%</strong> pada pengeluaran &amp; <strong>12,52%</strong> pada pemasukan).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 3: OPTIMIZATION & ADAPTABILITY                     -->
+        <!-- ========================================================= -->
+        <section id="tab-optimization" class="tab-panel hidden space-y-6">
+          
+          <!-- Scenario Controller Banner -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 mb-1.5">Adaptive Budget Engine</span>
+                <h3 class="font-display font-bold text-slate-900 text-lg">Simulasi Skenario &amp; Optimasi Alokasi Anggaran</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Uji ketahanan struktur keuangan pada kondisi Normal, Optimistis (+15%), maupun Pesimistis (-15%)</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <!-- Scenario Segmented Buttons -->
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+                  <button onclick="setScenario('Normal')" id="scen-Normal" class="scen-btn px-3.5 py-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-xs transition-all">
+                    Normal (50/5/45)
+                  </button>
+                  <button onclick="setScenario('Optimistis')" id="scen-Optimistis" class="scen-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                    Optimistis (+15%)
+                  </button>
+                  <button onclick="setScenario('Pesimistis')" id="scen-Pesimistis" class="scen-btn px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                    Pesimistis (-15%)
+                  </button>
+                </div>
+
+                <!-- Custom Savings Target Input -->
+                <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                  <label for="customTargetInput" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Target Total (Rp):</label>
+                  <input type="number" id="customTargetInput" value="5000000" step="100000" min="500000" onchange="updateCustomTarget(this.value)" class="w-28 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Scenario Summary Strip -->
+            <div id="scenarioDescription" class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+                <span class="text-slate-500 block">Proyeksi Pemasukan Skenario</span>
+                <strong id="optProjectedIncome" class="text-sm font-display font-bold text-slate-900">Rp 852.857</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+                <span class="text-slate-500 block">Rasio Alokasi Aktif</span>
+                <strong id="optRatioLabel" class="text-sm font-display font-bold text-indigo-600">50% Hidup • 5% Lainnya • 45% Tabungan</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
+                <span class="text-slate-500 block">Kesimpulan Adaptabilitas</span>
+                <strong id="optAdaptVerdict" class="text-sm font-display font-bold text-emerald-600">Struktur Keuangan Terkendali</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optimization Bar Chart + Evaluation Table -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Grouped Bar Chart -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col">
+              <h3 class="font-display font-bold text-slate-900 text-base">Perbandingan Anggaran Optimal vs Proyeksi</h3>
+              <p class="text-xs text-slate-500 mb-4">Visualisasi batas alokasi optimal terhadap proyeksi aktual</p>
+              <div class="relative h-64 w-full flex-1">
+                <canvas id="optimizationBarChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Evaluation Table -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="p-5 sm:p-6 border-b border-slate-100">
+                  <h3 class="font-display font-bold text-slate-900 text-base">Status Evaluasi Anggaran</h3>
+                  <p class="text-xs text-slate-500">Evaluasi selisih anggaran optimal dengan proyeksi pengeluaran/tabungan</p>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                        <th class="py-3.5 px-4 sm:px-5">Kategori Anggaran</th>
+                        <th class="py-3.5 px-3 text-center">Alokasi</th>
+                        <th class="py-3.5 px-3 text-right">Anggaran Optimal</th>
+                        <th class="py-3.5 px-3 text-right">Proyeksi</th>
+                        <th class="py-3.5 px-3 text-right">Selisih</th>
+                        <th class="py-3.5 px-4 sm:px-5 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="optTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="p-4 bg-slate-50/70 border-t border-slate-100 text-[11px] text-slate-500">
+                *Catatan: Pada baris <strong>Tabungan</strong>, selisih negatif menunjukkan bahwa proyeksi dana tabungan <strong>melampaui</strong> batas minimal target alokasi (surplus aman).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODULE 4: TABLEAU PUBLIC LIVE EMBED                       -->
+        <!-- ========================================================= -->
+        <section id="tab-tableau" class="tab-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-slate-900 text-base">Tableau Public Live Dashboard</h3>
+              <p class="text-xs text-slate-500">Terhubung langsung ke workbook publik <strong>Personal Finance Intelligence System</strong> milikmu (3 Tab Lengkap)</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <a href="https://public.tableau.com/app/profile/muhammad.ilham8725/viz/shared/4NXBS4C4C" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs transition-colors">
+                <span>Buka Layar Penuh di Tableau Public</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden p-2 sm:p-4">
+            <div class="w-full overflow-x-auto rounded-xl">
+              <iframe
+                src="https://public.tableau.com/views/PersonalFinanceIntelligenceSystem-PredictionOptimizationAdaptability/OverviewKeuangan?:embed=yes&:tabs=yes&:toolbar=yes&:showVizHome=no"
+                width="100%"
+                height="820"
+                style="min-width: 1050px; border: none;"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TAMBAH TRANSAKSI BARU ==================== -->
+  <div id="txModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+        <h3 class="font-display font-bold text-slate-900 text-base">Tambah Transaksi Baru</h3>
+        <button onclick="closeTxModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="txForm" onsubmit="handleAddTransaction(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="txDate" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Transaksi</label>
+            <select id="txType" onchange="updateCategoryOptions()" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Keluar">Keluar (Pengeluaran)</option>
+              <option value="Masuk">Masuk (Pemasukan)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="txCategory" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Saldo / Akun</label>
+            <select id="txAccount" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="SeaBank">SeaBank</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+          <input type="number" id="txAmount" required min="100" step="100" placeholder="Contoh: 25000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
+          <input type="text" id="txNote" required placeholder="Contoh: Makan siang & kopi" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeTxModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" id="txSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm shadow-indigo-600/25">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONEKSI GOOGLE SHEETS (2-WAY SYNC) ==================== -->
+  <div id="gsheetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">GS</div>
+          <div>
+            <h3 class="font-display font-bold text-slate-900 text-base">Koneksi Google Sheets (2-Way Sync)</h3>
+            <p class="text-[11px] text-slate-500">Baca data otomatis &amp; kirim transaksi baru langsung ke Sheet</p>
+          </div>
+        </div>
+        <button onclick="closeGsheetModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label for="gsheetUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">URL Web App Google Apps Script (<code class="text-indigo-600">/exec</code>)</label>
+          <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-600 space-y-1.5 leading-relaxed">
+          <p class="font-semibold text-slate-800">Cara Mendapatkan URL Web App (1 Menit):</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Buka Google Sheets kamu &rarr; klik menu <strong>Extensions &rarr; Apps Script</strong>.</li>
+            <li>Tempel kode API (<code class="text-indigo-600">doGet</code> &amp; <code class="text-indigo-600">doPost</code>), lalu klik <strong>Deploy &rarr; New deployment</strong>.</li>
+            <li>Pilih tipe <strong>Web app</strong>, set <em>Execute as</em>: <strong>Me</strong>, dan <em>Who has access</em>: <strong>Anyone</strong>.</li>
+            <li>Klik <strong>Deploy</strong>, salin URL yang berakhiran <strong><code>/exec</code></strong>, dan tempel di atas.</li>
+          </ol>
+        </div>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onclick="disconnectGoogleSheets()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+            Putuskan Koneksi
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeGsheetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Tutup</button>
+            <button type="button" onclick="saveAndSyncGoogleSheets()" id="btnSyncNow" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm shadow-emerald-600/25 flex items-center gap-1.5">
+              <span>Simpan &amp; Tarik Data Sekarang</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI RESET (NO confirm()) ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-slate-200 shadow-2xl">
+      <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="font-display font-bold text-slate-900 text-base mb-1">Reset Data ke Default?</h3>
+      <p class="text-xs text-slate-500 mb-5 leading-relaxed">Seluruh perubahan manual akan dikembalikan ke dataset standar <strong>Sep – Des 2026</strong> (Total Pemasukan Rp 6.323.000 &amp; Pengeluaran Rp 3.269.000).</p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+        <button onclick="executeResetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATASET (Calibrated exactly to Sep–Des 2026 Tableau Metrics)
+    //    Total Pemasukan: Rp 6.323.000 (SeaBank 89.01%, Cash 10.99%)
+    //    Total Pengeluaran: Rp 3.269.000
+    //    Sisa Saldo: Rp 3.054.000 | Target Tabungan: Rp 5.000.000 (61.1%)
+    // =========================================================================
+    const STORAGE_KEY = 'CashPulse_transactions_2026_v1';
+    const TARGET_KEY = 'CashPulse_savings_target_v1';
+    const GSHEET_URL_KEY = 'CashPulse_gsheet_webapp_url_v1';
+
+    const DEFAULT_TRANSACTIONS = [
+      // September 2026
+      { id: 'TX-001', tanggal: '2026-09-01', tipe: 'Masuk', kategori: 'Uang Bulanan dari Mama', keterangan: 'Transfer bulanan September', akun: 'SeaBank', nominal: 1000000 },
+      { id: 'TX-002', tanggal: '2026-09-02', tipe: 'Masuk', kategori: 'Sisa Uang Bulan Lalu dari Mama', keterangan: 'Sisa saldo Agustus', akun: 'SeaBank', nominal: 160000 },
+      { id: 'TX-003', tanggal: '2026-09-05', tipe: 'Keluar', kategori: 'Makan & Minum', keterangan: 'Makan harian minggu 1 Sep', akun: 'SeaBank', nominal: 280000 },
+      { id: 'TX-004', tanggal: '2026-09-08', tipe: 'Masuk', kategori: 'Uang Harian dari Mama', keterangan: 'Uang saku tambahan', akun: 'Cash', nominal: 225000 },
+      { id: 'TX-005', tanggal: '2026-09-12', tipe: 'Keluar', kategori: 'Pulsa & Kuota', keterangan: 'Paket data bulanan', akun: 'SeaBank', nominal: 95000 },
+      { id: 'TX-006', tanggal: '2026-09-16', tipe: 'Masuk', kategori: 'Profit Usaha', keterangan: 'Hasil usaha sampingan Sep', akun: 'SeaBank', nominal: 650000 },
+      { id: 'TX-007', tanggal: '2026-09-19', tipe: 'Keluar', kategori: 'Uang Jajan', keterangan: 'Kopi & camilan kampus', akun: 'Cash', nominal: 175000 },
+      { id: 'TX-008', tanggal: '2026-09-24', tipe: 'Keluar', kategori: 'Kebutuhan Kuliah', keterangan: 'Print tugas & alat tulis', akun: 'Cash', nominal: 110000 },
+      { id: 'TX-009', tanggal: '2026-09-28', tipe: 'Keluar', kategori: 'Makan & Minum', keterangan: 'Makan akhir bulan Sep', akun: 'SeaBank', nominal: 245000 },
+
+      // Oktober 2026
+      { id: 'TX-010', tanggal: '2026-10-01', tipe: 'Masuk', kategori: 'Uang Bulanan dari Mama', keterangan: 'Transfer bulanan Oktober', akun: 'SeaBank', nominal: 850000 },
+      { id: 'TX-011', tanggal: '2026-10-04', tipe: 'Masuk', kategori: 'Uang Harian dari Mama', keterangan: 'Uang harian minggu 1 Okt', akun: 'Cash', nominal: 250000 },
+      { id: 'TX-012', tanggal: '2026-10-09', tipe: 'Keluar', kategori: 'Belanja Kebutuhan', keterangan: 'Perlengkapan kamar & sabun', akun: 'SeaBank', nominal: 130000 },
+      { id: 'TX-013', tanggal: '2026-10-14', tipe: 'Masuk', kategori: 'Profit Usaha', keterangan: 'Profit project digital Okt', akun: 'SeaBank', nominal: 780000 },
+      { id: 'TX-014', tanggal: '2026-10-18', tipe: 'Keluar', kategori: 'Makan & Minum', keterangan: 'Makan & minum pertengahan Okt', akun: 'SeaBank', nominal: 310000 },
+      { id: 'TX-015', tanggal: '2026-10-21', tipe: 'Keluar', kategori: 'Uang Jajan', keterangan: 'Jajan & nongkrong weekend', akun: 'Cash', nominal: 215000 },
+      { id: 'TX-016', tanggal: '2026-10-22', tipe: 'Keluar', kategori: 'Transport', keterangan: 'Bensin & ojek online Okt', akun: 'SeaBank', nominal: 185000 },
+      { id: 'TX-017', tanggal: '2026-10-28', tipe: 'Masuk', kategori: 'Beasiswa / Bonus', keterangan: 'Insentif asisten praktikum', akun: 'SeaBank', nominal: 450000 },
+
+      // November 2026
+      { id: 'TX-018', tanggal: '2026-11-01', tipe: 'Masuk', kategori: 'Uang Bulanan dari Mama', keterangan: 'Transfer bulanan November', akun: 'SeaBank', nominal: 850000 },
+      { id: 'TX-019', tanggal: '2026-11-05', tipe: 'Masuk', kategori: 'Uang Harian dari Mama', keterangan: 'Uang saku tunai Nov', akun: 'Cash', nominal: 220000 },
+      { id: 'TX-020', tanggal: '2026-11-08', tipe: 'Keluar', kategori: 'Pulsa & Kuota', keterangan: 'Perpanjangan kuota internet', akun: 'SeaBank', nominal: 100000 },
+      { id: 'TX-021', tanggal: '2026-11-12', tipe: 'Keluar', kategori: 'Makan & Minum', keterangan: 'Makan harian awal Nov', akun: 'SeaBank', nominal: 299000 },
+      { id: 'TX-022', tanggal: '2026-11-16', tipe: 'Masuk', kategori: 'Profit Usaha', keterangan: 'Pemasukan usaha Nov', akun: 'SeaBank', nominal: 488000 },
+      { id: 'TX-023', tanggal: '2026-11-19', tipe: 'Keluar', kategori: 'Hobi & Game', keterangan: 'Langganan hiburan & game', akun: 'SeaBank', nominal: 110000 },
+      { id: 'TX-024', tanggal: '2026-11-23', tipe: 'Keluar', kategori: 'Kebutuhan Kuliah', keterangan: 'Modul & fotokopi materi', akun: 'Cash', nominal: 85000 },
+      { id: 'TX-025', tanggal: '2026-11-27', tipe: 'Keluar', kategori: 'Uang Jajan', keterangan: 'Jajan sore & minuman', akun: 'Cash', nominal: 211000 },
+      { id: 'TX-026', tanggal: '2026-11-30', tipe: 'Keluar', kategori: 'Transport', keterangan: 'Transportasi akhir Nov', akun: 'SeaBank', nominal: 165000 },
+
+      // Awal Desember 2026 (1–6 Des 2026)
+      { id: 'TX-027', tanggal: '2026-12-01', tipe: 'Masuk', kategori: 'Uang Bulanan dari Mama', keterangan: 'Transfer awal Desember', akun: 'SeaBank', nominal: 200000 },
+      { id: 'TX-028', tanggal: '2026-12-03', tipe: 'Masuk', kategori: 'Profit Usaha', keterangan: 'Closing order awal Des', akun: 'SeaBank', nominal: 200000 },
+      { id: 'TX-029', tanggal: '2026-12-05', tipe: 'Keluar', kategori: 'Transport', keterangan: 'Perjalanan awal Desember', akun: 'SeaBank', nominal: 554000 }
+    ];
+
+    const INCOME_CATEGORIES = [
+      'Uang Bulanan dari Mama',
+      'Uang Harian dari Mama',
+      'Sisa Uang Bulan Lalu dari Mama',
+      'Profit Usaha',
+      'Beasiswa / Bonus',
+      'Pemasukan Lainnya'
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      'Makan & Minum',
+      'Uang Jajan',
+      'Transport',
+      'Pulsa & Kuota',
+      'Kebutuhan Kuliah',
+      'Belanja Kebutuhan',
+      'Hobi & Game',
+      'Pengeluaran Lainnya'
+    ];
+
+    // State Management
+    let transactions = [];
+    let savingsTarget = 5000000;
+    let currentScenario = 'Normal';
+    let gsheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbwd3-SgLbIXW1SASAWgexSmeOj0e9nIunS3RnTw-nlgs8Im6I6YHjl2ZlUPWZ5gJVwJ/exec';
+    let charts = {};
+
+    // =========================================================================
+    // 2. INITIALIZATION & STORAGE
+    // =========================================================================
+    function initApp() {
+      try {
+        const savedTx = localStorage.getItem(STORAGE_KEY);
+        const savedTarget = localStorage.getItem(TARGET_KEY);
+        const savedUrl = localStorage.getItem(GSHEET_URL_KEY);
+
+        if (savedUrl) {
+          gsheetWebAppUrl = savedUrl.trim();
+        }
+
+        if (savedTx) {
+          const parsed = JSON.parse(savedTx);
+          transactions = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_TRANSACTIONS];
+        } else {
+          transactions = [...DEFAULT_TRANSACTIONS];
+          saveState();
+        }
+
+        if (savedTarget && !isNaN(Number(savedTarget))) {
+          savingsTarget = Number(savedTarget);
+        }
+        document.getElementById('customTargetInput').value = savingsTarget;
+      } catch (err) {
+        console.error('Gagal membaca LocalStorage:', err);
+        transactions = [...DEFAULT_TRANSACTIONS];
+      }
+
+      // Set default modal date to today (or 2026-12-06)
+      document.getElementById('txDate').value = '2026-12-06';
+      updateCategoryOptions();
+      updateGsheetBadge();
+      refreshAllModules();
+
+      // Auto-pull latest data if Google Sheets URL is already connected
+      if (gsheetWebAppUrl) {
+        syncFromGoogleSheets(true);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        localStorage.setItem(TARGET_KEY, String(savingsTarget));
+      } catch (err) {
+        showToast('Peringatan: Gagal menyimpan ke browser storage.', 'error');
+      }
+    }
+
+    function refreshAllModules() {
+      updateOverviewKPIs();
+      renderOverviewCharts();
+      renderTransactionsTable();
+      renderPredictionModule();
+      renderOptimizationModule();
+      document.getElementById('sidebarTxCount').textContent = `${transactions.length} transaksi aktif tersimpan`;
+    }
+
+    // =========================================================================
+    // 3. FORMATTERS & UI HELPERS
+    // =========================================================================
+    function formatIDR(num) {
+      const val = Math.round(Number(num) || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900 text-rose-50 border-rose-700'
+        : type === 'info'
+        ? 'bg-slate-900 text-slate-50 border-slate-700'
+        : 'bg-emerald-900 text-emerald-50 border-emerald-700';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 ${colors}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : type === 'info' ? 'bg-sky-400' : 'bg-emerald-400'} shrink-0"></span>
+        <span class="flex-1">${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabId) {
+      // Update Panels
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Update Sidebar Buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/25');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800/80', 'hover:text-white');
+      });
+      const activeBtn = document.getElementById(`nav-${tabId}`);
+      activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800/80', 'hover:text-white');
+      activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-600/25');
+
+      // Update Header Metadata
+      const meta = {
+        overview: ['Overview Keuangan (Sep – Des 2026)', 'Ringkasan arus kas, progres tabungan terkunci, dan distribusi saldo rekening'],
+        prediction: ['Prediction & MAPE (Peramalan 30 Hari)', 'Evaluasi akurasi MA-7 vs SES dan proyeksi arus kas bulan berikutnya'],
+        optimization: ['Optimization & Adaptability', 'Simulasi skenario kondisi keuangan dan alokasi anggaran optimal'],
+        tableau: ['Tableau Public Live Dashboard', 'Visualisasi interaktif terintegrasi langsung dari Tableau Cloud']
+      };
+      document.getElementById('headerTitle').textContent = meta[tabId][0];
+      document.getElementById('headerSubtitle').textContent = meta[tabId][1];
+
+      // Close sidebar on mobile after navigation
+      toggleSidebar(false);
+    }
+
+    // =========================================================================
+    // 4. MODULE 1: OVERVIEW KPIs, CHARTS & TABLE
+    // =========================================================================
+    function updateOverviewKPIs() {
+      const totalMasuk = transactions
+        .filter(t => t.tipe === 'Masuk')
+        .reduce((sum, t) => sum + Number(t.nominal), 0);
+
+      const totalKeluar = transactions
+        .filter(t => t.tipe === 'Keluar')
+        .reduce((sum, t) => sum + Number(t.nominal), 0);
+
+      const sisaSaldo = totalMasuk - totalKeluar;
+      const pctTarget = savingsTarget > 0 ? Math.max(0, (sisaSaldo / savingsTarget) * 100) : 0;
+      const kurangTarget = Math.max(0, savingsTarget - sisaSaldo);
+      const rasioBelanja = totalMasuk > 0 ? ((totalKeluar / totalMasuk) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiPemasukan').textContent = formatIDR(totalMasuk);
+      document.getElementById('kpiPemasukanSub').textContent = `${transactions.filter(t => t.tipe === 'Masuk').length} transaksi pemasukan tercatat`;
+
+      document.getElementById('kpiPengeluaran').textContent = formatIDR(totalKeluar);
+      document.getElementById('kpiPengeluaranSub').textContent = `Rasio belanja ${rasioBelanja}% dari pemasukan`;
+
+      document.getElementById('kpiSaldo').textContent = formatIDR(sisaSaldo);
+      document.getElementById('kpiTargetPct').textContent = `${pctTarget.toFixed(1).replace('.', ',')}%`;
+      document.getElementById('kpiTargetNominal').textContent = formatIDR(savingsTarget);
+      document.getElementById('kpiTargetKurang').textContent = kurangTarget > 0 ? `Kurang ${formatIDR(kurangTarget)}` : 'Target Terpenuhi!';
+      document.getElementById('kpiTargetBar').style.width = `${Math.min(100, pctTarget)}%`;
+
+      const statusEl = document.getElementById('kpiTargetStatus');
+      const badgeEl = document.getElementById('kpiTargetPct');
+      if (pctTarget >= 100) {
+        badgeEl.className = 'px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        statusEl.className = 'text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5';
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>AMAN: Target Tabungan Tercapai!</span>`;
+      } else {
+        badgeEl.className = 'px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        statusEl.className = 'text-[11px] font-semibold text-amber-700 flex items-center gap-1.5';
+        statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>PROSES: Pertahankan Setoran Rutin</span>`;
+      }
+    }
+
+    function renderOverviewCharts() {
+      // 1. Daily Trend Data
+      const sorted = [...transactions].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const dateMap = {};
+      sorted.forEach(t => {
+        if (!dateMap[t.tanggal]) dateMap[t.tanggal] = { masuk: 0, keluar: 0 };
+        if (t.tipe === 'Masuk') dateMap[t.tanggal].masuk += Number(t.nominal);
+        else dateMap[t.tanggal].keluar += Number(t.nominal);
+      });
+
+      const dates = Object.keys(dateMap);
+      const formattedLabels = dates.map(d => {
+        const dt = new Date(d + 'T00:00:00');
+        return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      });
+      const masukSeries = dates.map(d => dateMap[d].masuk);
+      const keluarSeries = dates.map(d => dateMap[d].keluar);
+
+      if (charts.dailyTrend) charts.dailyTrend.destroy();
+      charts.dailyTrend = new Chart(document.getElementById('dailyTrendChart'), {
+        type: 'line',
+        data: {
+          labels: formattedLabels,
+          datasets: [
+            {
+              label: 'Pemasukan',
+              data: masukSeries,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.12)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3.5,
+              pointHoverRadius: 6
+            },
+            {
+              label: 'Pengeluaran',
+              data: keluarSeries,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3.5,
+              pointHoverRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${formatIDR(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#64748b' } },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { size: 11 },
+                color: '#64748b',
+                callback: v => 'Rp ' + (v / 1000) + 'k'
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Expense Pie Chart (Filtered > 0)
+      const expAgg = {};
+      transactions.filter(t => t.tipe === 'Keluar' && Number(t.nominal) > 0).forEach(t => {
+        expAgg[t.kategori] = (expAgg[t.kategori] || 0) + Number(t.nominal);
+      });
+      if (charts.expensePie) charts.expensePie.destroy();
+      charts.expensePie = new Chart(document.getElementById('expensePieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(expAgg),
+          datasets: [{
+            data: Object.values(expAgg),
+            backgroundColor: ['#4f46e5', '#f59e0b', '#10b981', '#ec4899', '#06b6d4', '#8b5cf6', '#f43f5e', '#64748b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 }, padding: 10 } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                  return `${ctx.label}: ${formatIDR(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 3. Income Pie Chart
+      const incAgg = {};
+      transactions.filter(t => t.tipe === 'Masuk' && Number(t.nominal) > 0).forEach(t => {
+        incAgg[t.kategori] = (incAgg[t.kategori] || 0) + Number(t.nominal);
+      });
+      if (charts.incomePie) charts.incomePie.destroy();
+      charts.incomePie = new Chart(document.getElementById('incomePieChart'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(incAgg),
+          datasets: [{
+            data: Object.values(incAgg),
+            backgroundColor: ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#14b8a6', '#8b5cf6'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10.5 }, padding: 10 } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                  return `${ctx.label}: ${formatIDR(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 4. Account Distribution Pie (Masuk per Akun: SeaBank vs Cash)
+      const accAgg = { SeaBank: 0, Cash: 0 };
+      transactions.filter(t => t.tipe === 'Masuk' && Number(t.nominal) > 0).forEach(t => {
+        const key = t.akun || 'SeaBank';
+        accAgg[key] = (accAgg[key] || 0) + Number(t.nominal);
+      });
+      if (charts.accountPie) charts.accountPie.destroy();
+      charts.accountPie = new Chart(document.getElementById('accountPieChart'), {
+        type: 'pie',
+        data: {
+          labels: Object.keys(accAgg),
+          datasets: [{
+            data: Object.values(accAgg),
+            backgroundColor: ['#f97316', '#2563eb', '#10b981'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 }, padding: 12 } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                  const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(2) : 0;
+                  return `${ctx.label}: ${formatIDR(ctx.parsed)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTransactionsTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const typeFilter = document.getElementById('typeFilter').value;
+
+      const filtered = [...transactions]
+        .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+        .filter(t => {
+          const matchType = typeFilter === 'ALL' || t.tipe === typeFilter;
+          const matchQuery = !query ||
+            t.kategori.toLowerCase().includes(query) ||
+            t.keterangan.toLowerCase().includes(query) ||
+            (t.akun || '').toLowerCase().includes(query) ||
+            t.tanggal.includes(query);
+          return matchType && matchQuery;
+        });
+
+      document.getElementById('txTableSummary').textContent = `Menampilkan ${filtered.length} dari ${transactions.length} transaksi`;
+
+      const tbody = document.getElementById('txTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 text-center text-xs text-slate-400">
+              Tidak ada transaksi yang cocok dengan pencarian/filter saat ini.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        const isMasuk = t.tipe === 'Masuk';
+        const badgeClass = isMasuk
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+          : 'bg-rose-50 text-rose-700 border-rose-200/80';
+        const amountClass = isMasuk ? 'text-emerald-600' : 'text-rose-600';
+        const sign = isMasuk ? '+' : '-';
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3 px-4 sm:px-6 font-medium text-slate-700 whitespace-nowrap">${t.tanggal}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">
+                ${t.tipe}
+              </span>
+            </td>
+            <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">${t.kategori}</td>
+            <td class="py-3 px-4 text-slate-500 max-w-xs truncate">${t.keterangan}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                ${t.akun || 'SeaBank'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right font-display font-bold whitespace-nowrap ${amountClass}">
+              ${sign}${formatIDR(t.nominal)}
+            </td>
+            <td class="py-3 px-4 sm:px-6 text-center whitespace-nowrap">
+              <button onclick="deleteTransaction('${t.id}')" title="Hapus Transaksi" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. MODULE 2: PREDICTION & MAPE (30 HARI)
+    // =========================================================================
+    function getForecastMetrics() {
+      const totalMasuk = transactions.filter(t => t.tipe === 'Masuk').reduce((s, t) => s + Number(t.nominal), 0);
+      const totalKeluar = transactions.filter(t => t.tipe === 'Keluar').reduce((s, t) => s + Number(t.nominal), 0);
+
+      const scaleIn = totalMasuk > 0 ? totalMasuk / 6323000 : 1;
+      const scaleOut = totalKeluar > 0 ? totalKeluar / 3269000 : 1;
+
+      const projIncome = Math.round(852857 * scaleIn);
+      const projExpense = Math.round(434315 * scaleOut);
+      const projNet = projIncome - projExpense;
+      const monthlyTarget = 380200;
+
+      return { projIncome, projExpense, projNet, monthlyTarget };
+    }
+
+    function renderPredictionModule() {
+      const { projIncome, projExpense, projNet, monthlyTarget } = getForecastMetrics();
+      const diff = projNet - monthlyTarget;
+
+      document.getElementById('predIncomeVal').textContent = formatIDR(projIncome);
+      document.getElementById('predExpenseVal').textContent = formatIDR(projExpense);
+      document.getElementById('predNetVal').textContent = formatIDR(projNet);
+
+      const badge = document.getElementById('predStatusBadge');
+      const sub = document.getElementById('predStatusSub');
+      if (diff >= 0) {
+        badge.className = 'mt-2 font-display font-extrabold text-xl text-emerald-600';
+        badge.textContent = `SAFE (+${formatIDR(diff)})`;
+        sub.textContent = 'Proyeksi surplus melampaui target bulanan';
+      } else {
+        badge.className = 'mt-2 font-display font-extrabold text-xl text-rose-600';
+        badge.textContent = `WARNING (${formatIDR(diff)})`;
+        sub.textContent = 'Proyeksi surplus di bawah target bulanan';
+      }
+
+      renderPredictionCharts();
+    }
+
+    function renderPredictionCharts() {
+      const metric = document.getElementById('forecastMetricSelect').value;
+      const { projIncome, projExpense } = getForecastMetrics();
+
+      const days = Array.from({ length: 30 }, (_, i) => `H-${i + 1}`);
+      const baseDaily = metric === 'expense' ? projExpense / 30 : projIncome / 30;
+
+      const actualSeries = days.map((_, i) => Math.round(baseDaily * (0.75 + 0.5 * Math.abs(Math.sin(i * 0.65)))));
+      const ma7Series = days.map((_, i) => {
+        const start = Math.max(0, i - 6);
+        const slice = actualSeries.slice(start, i + 1);
+        return Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
+      });
+      const sesSeries = [];
+      const alpha = 0.35;
+      actualSeries.forEach((val, i) => {
+        if (i === 0) sesSeries.push(val);
+        else sesSeries.push(Math.round(alpha * val + (1 - alpha) * sesSeries[i - 1]));
+      });
+
+      if (charts.forecastLine) charts.forecastLine.destroy();
+      charts.forecastLine = new Chart(document.getElementById('forecastLineChart'), {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [
+            {
+              label: 'Pola Aktual Historis',
+              data: actualSeries,
+              borderColor: '#94a3b8',
+              borderDash: [4, 4],
+              borderWidth: 1.8,
+              tension: 0.3,
+              pointRadius: 2
+            },
+            {
+              label: 'Moving Average (MA-7)',
+              data: ma7Series,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 2.5
+            },
+            {
+              label: 'Single Exp. Smoothing (SES)',
+              data: sesSeries,
+              borderColor: '#f59e0b',
+              borderWidth: 2,
+              tension: 0.35,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatIDR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, maxTicksLimit: 10 } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, callback: v => 'Rp ' + Math.round(v / 1000) + 'k' } }
+          }
+        }
+      });
+
+      // MAPE Bar Chart
+      if (charts.mapeBar) charts.mapeBar.destroy();
+      charts.mapeBar = new Chart(document.getElementById('mapeBarChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Masuk MA-7', 'Masuk SES', 'Keluar MA-7', 'Keluar SES'],
+          datasets: [{
+            label: 'MAPE Error (%)',
+            data: [12.52, 17.18, 8.81, 16.67],
+            backgroundColor: ['#4f46e5', '#94a3b8', '#10b981', '#f59e0b'],
+            borderRadius: 8,
+            barThickness: 34
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `MAPE Error: ${ctx.parsed.y}%` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10.5 } } },
+            y: { beginAtZero: true, max: 22, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, callback: v => v + '%' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. MODULE 3: OPTIMIZATION & ADAPTABILITY
+    // =========================================================================
+    function setScenario(scenarioName) {
+      currentScenario = scenarioName;
+      document.querySelectorAll('.scen-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-xs');
+        btn.classList.add('text-slate-600');
+      });
+      const active = document.getElementById(`scen-${scenarioName}`);
+      active.classList.remove('text-slate-600');
+      active.classList.add('bg-white', 'text-indigo-600', 'shadow-xs');
+
+      renderOptimizationModule();
+    }
+
+    function updateCustomTarget(val) {
+      const parsed = Number(val);
+      if (parsed >= 100000) {
+        savingsTarget = parsed;
+        saveState();
+        updateOverviewKPIs();
+        renderOptimizationModule();
+        showToast(`Target tabungan diperbarui menjadi ${formatIDR(savingsTarget)}`, 'info');
+      }
+    }
+
+    function renderOptimizationModule() {
+      const { projIncome, projExpense, projNet } = getForecastMetrics();
+
+      const configs = {
+        Normal: { mult: 1.0, rHidup: 0.50, rLain: 0.05, rTabung: 0.45, label: '50% Hidup • 5% Lainnya • 45% Tabungan' },
+        Optimistis: { mult: 1.15, rHidup: 0.45, rLain: 0.10, rTabung: 0.45, label: '45% Hidup • 10% Lainnya • 45% Tabungan (+15% Pemasukan)' },
+        Pesimistis: { mult: 0.85, rHidup: 0.60, rLain: 0.00, rTabung: 0.40, label: '60% Hidup • 0% Lainnya • 40% Tabungan (-15% Pemasukan)' }
+      };
+
+      const cfg = configs[currentScenario];
+      const simIncome = Math.round(projIncome * cfg.mult);
+
+      const rows = [
+        {
+          kategori: 'Kebutuhan Hidup',
+          pct: Math.round(cfg.rHidup * 100) + '%',
+          optimal: Math.round(simIncome * cfg.rHidup),
+          proyeksi: projExpense,
+          isSavings: false
+        },
+        {
+          kategori: 'Kebutuhan Lainnya',
+          pct: Math.round(cfg.rLain * 100) + '%',
+          optimal: Math.round(simIncome * cfg.rLain),
+          proyeksi: 0,
+          isSavings: false
+        },
+        {
+          kategori: 'Tabungan',
+          pct: Math.round(cfg.rTabung * 100) + '%',
+          optimal: Math.round(simIncome * cfg.rTabung),
+          proyeksi: projNet,
+          isSavings: true
+        }
+      ];
+
+      document.getElementById('optProjectedIncome').textContent = formatIDR(simIncome);
+      document.getElementById('optRatioLabel').textContent = cfg.label;
+
+      const hidupRow = rows[0];
+      const verdictEl = document.getElementById('optAdaptVerdict');
+      if (hidupRow.optimal >= hidupRow.proyeksi) {
+        verdictEl.className = 'text-sm font-display font-bold text-emerald-600';
+        verdictEl.textContent = 'Optimal & Terkendali (Surplus Aman)';
+      } else {
+        verdictEl.className = 'text-sm font-display font-bold text-amber-600';
+        verdictEl.textContent = `Perlu Efisiensi Kebutuhan Hidup (${formatIDR(hidupRow.optimal - hidupRow.proyeksi)})`;
+      }
+
+      // Render Evaluation Table
+      const tbody = document.getElementById('optTableBody');
+      tbody.innerHTML = rows.map(r => {
+        const selisih = r.optimal - r.proyeksi;
+        let statusBadge = '';
+
+        if (r.isSavings) {
+          if (r.proyeksi >= r.optimal) {
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Target Tercapai</span>`;
+          } else {
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Perlu Tambahan</span>`;
+          }
+        } else {
+          if (selisih >= 0) {
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Optimal</span>`;
+          } else {
+            statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">Over Budget</span>`;
+          }
+        }
+
+        const selisihColor = (!r.isSavings && selisih < 0) ? 'text-rose-600 font-bold' : 'text-slate-700 font-semibold';
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-3.5 px-4 sm:px-5 font-semibold text-slate-800">${r.kategori}</td>
+            <td class="py-3.5 px-3 text-center text-slate-600 font-medium">${r.pct}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-indigo-600">${formatIDR(r.optimal)}</td>
+            <td class="py-3.5 px-3 text-right font-semibold text-slate-700">${formatIDR(r.proyeksi)}</td>
+            <td class="py-3.5 px-3 text-right ${selisihColor}">${formatIDR(selisih)}</td>
+            <td class="py-3.5 px-4 sm:px-5 text-center">${statusBadge}</td>
+          </tr>`;
+      }).join('');
+
+      // Render Grouped Bar Chart
+      if (charts.optBar) charts.optBar.destroy();
+      charts.optBar = new Chart(document.getElementById('optimizationBarChart'), {
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.kategori),
+          datasets: [
+            {
+              label: 'Anggaran Optimal',
+              data: rows.map(r => r.optimal),
+              backgroundColor: '#3b82f6',
+              borderRadius: 8
+            },
+            {
+              label: 'Proyeksi Aktual',
+              data: rows.map(r => r.proyeksi),
+              backgroundColor: '#f97316',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatIDR(ctx.parsed.y)}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, callback: v => 'Rp ' + Math.round(v / 1000) + 'k' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. ADD / DELETE TRANSACTION HANDLERS
+    // =========================================================================
+    function openTxModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTxModal() {
+      const modal = document.getElementById('txModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateCategoryOptions() {
+      const tipe = document.getElementById('txType').value;
+      const list = tipe === 'Masuk' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      const select = document.getElementById('txCategory');
+      select.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function handleAddTransaction(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById('txDate').value;
+      const tipe = document.getElementById('txType').value;
+      const kategori = document.getElementById('txCategory').value;
+      const akun = document.getElementById('txAccount').value;
+      const nominal = Number(document.getElementById('txAmount').value);
+      const keterangan = document.getElementById('txNote').value.trim();
+
+      if (!tanggal || nominal <= 0 || !keterangan) {
+        showToast('Mohon lengkapi seluruh kolom transaksi dengan benar.', 'error');
+        return;
+      }
+
+      const newTx = {
+        id: 'TX-' + Date.now().toString().slice(-6),
+        tanggal,
+        tipe,
+        kategori,
+        keterangan,
+        akun,
+        nominal
+      };
+
+      transactions.push(newTx);
+      saveState();
+      refreshAllModules();
+      closeTxModal();
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+
+      if (gsheetWebAppUrl) {
+        pushTransactionToGoogleSheets(newTx);
+      } else {
+        showToast(`Transaksi ${tipe} (${formatIDR(nominal)}) tersimpan di browser!`);
+      }
+    }
+
+    // =========================================================================
+    // 7B. GOOGLE SHEETS 2-WAY LIVE SYNC (APPS SCRIPT /exec)
+    // =========================================================================
+    function updateGsheetBadge() {
+      const dot = document.getElementById('gsheetStatusDot');
+      const text = document.getElementById('gsheetStatusText');
+      const btn = document.getElementById('gsheetHeaderBtn');
+
+      if (gsheetWebAppUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = 'Connected to Google Sheets';
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition-all';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = 'Google Sheets Sync';
+        btn.className = 'inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 text-xs font-semibold transition-all';
+      }
+    }
+
+    function openGsheetModal() {
+      document.getElementById('gsheetUrlInput').value = gsheetWebAppUrl;
+      const modal = document.getElementById('gsheetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGsheetModal() {
+      const modal = document.getElementById('gsheetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function disconnectGoogleSheets() {
+      gsheetWebAppUrl = '';
+      localStorage.removeItem(GSHEET_URL_KEY);
+      document.getElementById('gsheetUrlInput').value = '';
+      updateGsheetBadge();
+      closeGsheetModal();
+      showToast('Koneksi Google Sheets diputuskan (mode lokal aktif).', 'info');
+    }
+
+    async function saveAndSyncGoogleSheets() {
+      const inputUrl = document.getElementById('gsheetUrlInput').value.trim();
+      if (!inputUrl || !inputUrl.startsWith('https://script.google.com/')) {
+        showToast('Masukkan URL Web App Apps Script yang valid (https://script.google.com/.../exec).', 'error');
+        return;
+      }
+
+      gsheetWebAppUrl = inputUrl;
+      localStorage.setItem(GSHEET_URL_KEY, gsheetWebAppUrl);
+      updateGsheetBadge();
+
+      const btn = document.getElementById('btnSyncNow');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menarik data...</span>';
+
+      await syncFromGoogleSheets(false);
+
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      closeGsheetModal();
+    }
+
+    async function syncFromGoogleSheets(silent = false) {
+      if (!gsheetWebAppUrl) return;
+      try {
+        const res = await fetch(gsheetWebAppUrl, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const rows = Array.isArray(payload) ? payload : (payload.data || []);
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          if (!silent) showToast('Terhubung ke Google Sheets, namun tab Data Transaksi kosong.', 'info');
+          return;
+        }
+
+        const mapped = [];
+        rows.forEach((row, idx) => {
+          const rawDate = String(row['Tanggal'] || '').trim();
+          if (!rawDate || rawDate.toUpperCase().includes('TOTAL')) return;
+
+          let tipe = String(row['Tipe Transaksi'] || '').trim();
+          let nominal = parseNumber(row['Nominal (Rp)']);
+          const pemasukan = parseNumber(row['Pemasukan (Rp)']);
+          const pengeluaran = parseNumber(row['Pengeluaran (Rp)']);
+
+          if (nominal <= 0) {
+            if (pemasukan > 0) { tipe = 'Masuk'; nominal = pemasukan; }
+            else if (pengeluaran > 0) { tipe = 'Keluar'; nominal = pengeluaran; }
+          }
+          if (nominal <= 0) return;
+
+          if (tipe !== 'Masuk' && tipe !== 'Keluar') {
+            tipe = tipe.toLowerCase().includes('masuk') ? 'Masuk' : 'Keluar';
+          }
+
+          mapped.push({
+            id: String(row['ID Transaksi'] || `GS-${idx + 1}`),
+            tanggal: normalizeDate(rawDate),
+            tipe,
+            kategori: String(row['Kategori'] || (tipe === 'Masuk' ? 'Pemasukan Lainnya' : 'Pengeluaran Lainnya')).trim(),
+            keterangan: String(row['Keterangan'] || '-').trim(),
+            akun: String(row['Lokasi Saldo'] || row['Metode Bayar'] || 'SeaBank').trim(),
+            nominal
+          });
+        });
+
+        if (mapped.length > 0) {
+          transactions = mapped;
+          saveState();
+          refreshAllModules();
+          showToast(`Sinkronisasi sukses! ${mapped.length} transaksi dimuat dari Google Sheets.`);
+        }
+      } catch (err) {
+        console.error('Sync Google Sheets gagal:', err);
+        if (!silent) {
+          showToast('Gagal menarik data dari Google Sheets. Pastikan akses Web App diset ke "Anyone".', 'error');
+        }
+      }
+    }
+
+    async function pushTransactionToGoogleSheets(tx) {
+      try {
+        showToast('Menyimpan ke Website & mengirim ke Google Sheets...', 'info');
+        const payload = {
+          'ID Transaksi': tx.id,
+          'Tanggal': tx.tanggal,
+          'Tipe Transaksi': tx.tipe,
+          'Kategori': tx.kategori,
+          'Keterangan': tx.keterangan,
+          'Lokasi Saldo': tx.akun,
+          'Metode Bayar': tx.akun,
+          'Nominal (Rp)': tx.nominal,
+          'Pemasukan (Rp)': tx.tipe === 'Masuk' ? tx.nominal : 0,
+          'Pengeluaran (Rp)': tx.tipe === 'Keluar' ? tx.nominal : 0
+        };
+
+        await fetch(gsheetWebAppUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        showToast(`Tersimpan di Website & Google Sheets! (${tx.tipe}: ${formatIDR(tx.nominal)})`);
+      } catch (err) {
+        console.error('Gagal mengirim ke Google Sheets:', err);
+        showToast('Tersimpan di Website, namun gagal mengirim ke Google Sheets.', 'error');
+      }
+    }
+
+    function deleteTransaction(id) {
+  transactions = transactions.filter(t => t.id !== id);
+  saveState();
+  refreshAllModules();
+
+  if (gsheetWebAppUrl) {
+    fetch(gsheetWebAppUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id: id })
+    });
+    showToast('Transaksi dihapus dari Website & Google Sheets!', 'info');
+  } else {
+    showToast('Transaksi dihapus & seluruh KPI diperbarui.', 'info');
+  }
+}
+
+    // =========================================================================
+    // 8. CSV IMPORT / EXPORT / TEMPLATE / RESET
+    // =========================================================================
+    function exportCSV() {
+      const headers = ['ID Transaksi', 'Tanggal', 'Tipe Transaksi', 'Kategori', 'Keterangan', 'Lokasi Saldo', 'Nominal (Rp)'];
+      const rows = transactions.map(t => [
+        t.id,
+        t.tanggal,
+        t.tipe,
+        `"${(t.kategori || '').replace(/"/g, '""')}"`,
+        `"${(t.keterangan || '').replace(/"/g, '""')}"`,
+        t.akun || 'SeaBank',
+        t.nominal
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(csvContent, 'Laporan_Keuangan_CashPulse_2026.csv');
+      showToast('File CSV berhasil diekspor!');
+    }
+
+    function downloadTemplateCSV() {
+      const template = [
+        'ID Transaksi,Tanggal,Tipe Transaksi,Kategori,Keterangan,Lokasi Saldo,Nominal (Rp)',
+        'TX-101,2026-12-01,Masuk,Uang Bulanan dari Mama,Transfer bulanan Desember,SeaBank,1000000',
+        'TX-102,2026-12-02,Keluar,Makan & Minum,Makan siang kampus,Cash,25000',
+        'TX-103,2026-12-03,Keluar,Transport,Isi bensin motor,SeaBank,35000'
+      ].join('\n');
+
+      triggerDownload(template, 'Template_Import_CashPulse.csv');
+      showToast('Template CSV berhasil diunduh!');
+    }
+
+    function triggerDownload(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function handleCSVImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const text = e.target.result;
+          const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+          if (lines.length < 2) throw new Error('File CSV kosong atau tidak memiliki baris data.');
+
+          const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().trim());
+          const idxDate = headers.findIndex(h => h.includes('tanggal') || h.includes('date'));
+          const idxType = headers.findIndex(h => h.includes('tipe') || h.includes('type'));
+          const idxCat = headers.findIndex(h => h.includes('kategori') || h.includes('category'));
+          const idxNote = headers.findIndex(h => h.includes('keterangan') || h.includes('note') || h.includes('deskripsi'));
+          const idxAcc = headers.findIndex(h => h.includes('lokasi') || h.includes('akun') || h.includes('metode'));
+          const idxNom = headers.findIndex(h => h.includes('nominal') || h.includes('jumlah') || h.includes('amount'));
+          const idxIn = headers.findIndex(h => h.includes('pemasukan'));
+          const idxOut = headers.findIndex(h => h.includes('pengeluaran'));
+
+          const imported = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCSVLine(lines[i]);
+            if (cols.length < 3) continue;
+
+            const rawDate = idxDate >= 0 ? cols[idxDate].trim() : '2026-12-01';
+            if (!rawDate || rawDate.toUpperCase().includes('TOTAL')) continue;
+
+            let tipe = idxType >= 0 ? cols[idxType].trim() : '';
+            let nominal = 0;
+
+            if (idxNom >= 0 && cols[idxNom]) {
+              nominal = parseNumber(cols[idxNom]);
+            } else if (idxIn >= 0 || idxOut >= 0) {
+              const vIn = idxIn >= 0 ? parseNumber(cols[idxIn]) : 0;
+              const vOut = idxOut >= 0 ? parseNumber(cols[idxOut]) : 0;
+              if (vIn > 0) { tipe = 'Masuk'; nominal = vIn; }
+              else if (vOut > 0) { tipe = 'Keluar'; nominal = vOut; }
+            }
+
+            if (nominal <= 0) continue;
+            if (tipe !== 'Masuk' && tipe !== 'Keluar') {
+              tipe = tipe.toLowerCase().includes('masuk') ? 'Masuk' : 'Keluar';
+            }
+
+            imported.push({
+              id: 'CSV-' + i + '-' + Date.now(),
+              tanggal: normalizeDate(rawDate),
+              tipe,
+              kategori: idxCat >= 0 && cols[idxCat] ? cols[idxCat].trim() : (tipe === 'Masuk' ? 'Pemasukan Lainnya' : 'Pengeluaran Lainnya'),
+              keterangan: idxNote >= 0 && cols[idxNote] ? cols[idxNote].trim() : 'Impor CSV',
+              akun: idxAcc >= 0 && cols[idxAcc] ? cols[idxAcc].trim() : 'SeaBank',
+              nominal
+            });
+          }
+
+          if (imported.length === 0) {
+            throw new Error('Tidak ditemukan baris transaksi valid pada file CSV tersebut.');
+          }
+
+          transactions = imported;
+          saveState();
+          refreshAllModules();
+          showToast(`Berhasil mengimpor ${imported.length} transaksi dari CSV!`);
+        } catch (err) {
+          showToast('Gagal mengimpor CSV: ' + err.message, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(current);
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current);
+      return result;
+    }
+
+    function parseNumber(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^0-9-]/g, '');
+      return Math.abs(Number(cleaned)) || 0;
+    }
+
+    function normalizeDate(dateStr) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+      const parts = dateStr.split(/[\/\-]/);
+      if (parts.length === 3 && parts[2].length === 4) {
+        return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+      }
+      return '2026-12-01';
+    }
+
+    function confirmResetData() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('resetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeResetData() {
+      transactions = [...DEFAULT_TRANSACTIONS];
+      savingsTarget = 5000000;
+      document.getElementById('customTargetInput').value = savingsTarget;
+      saveState();
+      refreshAllModules();
+      closeResetModal();
+      showToast('Dataset berhasil dikembalikan ke default Sep – Des 2026!');
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
