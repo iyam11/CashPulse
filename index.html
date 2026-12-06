@@ -17,23 +17,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            slate: {
-              850: '#172033',
-              925: '#0b1120',
-            }
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        },
+        colors: {
+          slate: {
+            850: '#172033',
+            925: '#0b1120',
           }
         }
       }
-    };
-  </script>
+    }
+  };
+</script>
 
   <style>
     /* Custom subtle scrollbar */
@@ -52,6 +53,77 @@
       background: rgba(100, 116, 139, 0.6);
     }
   </style>
+  <script>
+  (function () {
+    const savedTheme = localStorage.getItem('cp_theme') || 'dark';
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  })();
+</script>
+<style>
+  html.dark {
+    color-scheme: dark;
+  }
+  html.dark body {
+    background-color: #0b1120 !important;
+    color: #e2e8f0 !important;
+  }
+  html.dark .bg-white {
+    background-color: #111827 !important;
+    color: #e2e8f0 !important;
+  }
+  html.dark .bg-slate-50 {
+    background-color: #0f172a !important;
+    color: #cbd5e1 !important;
+  }
+  html.dark .bg-slate-100 {
+    background-color: #1e293b !important;
+    color: #e2e8f0 !important;
+  }
+  html.dark .border-slate-200,
+  html.dark .border-slate-100,
+  html.dark .border-slate-300 {
+    border-color: #1f2937 !important;
+  }
+  html.dark .text-slate-900,
+  html.dark .text-slate-800 {
+    color: #f1f5f9 !important;
+  }
+  html.dark .text-slate-700,
+  html.dark .text-slate-600 {
+    color: #cbd5e1 !important;
+  }
+  html.dark .text-slate-500,
+  html.dark .text-slate-400 {
+    color: #94a3b8 !important;
+  }
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-color: #334155 !important;
+  }
+  html.dark table th {
+    background-color: #162032 !important;
+    color: #cbd5e1 !important;
+  }
+  html.dark table tr {
+    border-color: #1e293b !important;
+  }
+  html.dark table tr:hover {
+    background-color: rgba(30, 41, 59, 0.55) !important;
+  }
+  html.dark .shadow,
+  html.dark .shadow-sm,
+  html.dark .shadow-md,
+  html.dark .shadow-lg {
+    box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.65) !important;
+  }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-600 selection:text-white">
 
@@ -195,7 +267,10 @@
               <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
               <span>Tableau Public</span>
             </a>
-
+              <button type="button" id="themeToggleBtn" onclick="toggleTheme()"
+              class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all">
+              ☀ Light
+            </button>
             <button onclick="openTxModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-600/25 transition-all">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
               <span>Tambah Transaksi</span>
@@ -1890,6 +1965,25 @@
       closeResetModal();
       showToast('Dataset berhasil dikembalikan ke default Sep – Des 2026!');
     }
+    
+    function toggleTheme() {
+  const htmlEl = document.documentElement;
+  const isDark = htmlEl.classList.toggle('dark');
+  localStorage.setItem('cp_theme', isDark ? 'dark' : 'light');
+  updateThemeButtonLabel();
+  if (typeof showToast === 'function') {
+    showToast(isDark ? 'Soft Dark Mode aktif' : 'Light Mode aktif', 'info');
+  }
+}
+
+function updateThemeButtonLabel() {
+  const btn = document.getElementById('themeToggleBtn');
+  if (!btn) return;
+  const isDark = document.documentElement.classList.contains('dark');
+  btn.textContent = isDark ? '☀ Light' : '🌙 Soft Dark';
+}
+
+document.addEventListener('DOMContentLoaded', updateThemeButtonLabel);
 
     // Boot application
     window.addEventListener('DOMContentLoaded', () => {
