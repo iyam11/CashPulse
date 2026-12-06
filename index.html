@@ -468,8 +468,10 @@
 
                 <!-- Custom Savings Target Input -->
                 <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-                  <label for="customTargetInput" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Target Total (Rp):</label>
-                  <input type="number" id="customTargetInput" value="5000000" step="100000" min="500000" onchange="updateCustomTarget(this.value)" class="w-28 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                  <label for="customTargetInput" class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Target Tabungan (Rp):</label>
+                  <input type="number" id="customTargetInput" value="5000000" step="100000"
+                  min="500000" oninput="updateCustomTarget(this.value)" onchange="updateCustomTarget(this.value)"
+                  class="w-28 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
               </div>
             </div>
@@ -1383,12 +1385,14 @@
           isSavings: false
         },
         {
-          kategori: 'Tabungan',
-          pct: Math.round(cfg.rTabung * 100) + '%',
-          optimal: Math.round(simIncome * cfg.rTabung),
-          proyeksi: projNet,
-          isSavings: true
-        }
+            kategori: 'Tabungan',
+            pct: Math.round(cfg.rTabung * 100) + '%',
+            optimal: (typeof savingsTarget === 'number' && savingsTarget > 0)
+              ? savingsTarget
+              : Math.round(simIncome * cfg.rTabung),
+            proyeksi: projNet,
+            isSavings: true
+      }
       ];
 
       document.getElementById('optProjectedIncome').textContent = formatIDR(simIncome);
