@@ -66,15 +66,16 @@
 <style>
 
 
-html.dark h1,
-  html.dark h2,
-  html.dark [class*="bg-clip-text"],
-  html.dark [class*="from-"] {
+html.dark header ~ div h1,
+  html.dark header ~ div h2,
+  html.dark main h1,
+  html.dark main h2,
+  html.dark [id*="title"] {
     color: #f8fafc !important;
     -webkit-text-fill-color: #f8fafc !important;
-    background-image: none !important;
+    background: none !important;
   }
-  
+
   html.dark {
     color-scheme: dark;
   }
