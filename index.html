@@ -64,7 +64,25 @@
   })();
 </script>
 <style>
+html.dark header,
+  html.dark [class*="bg-white/"] {
+    background-color: rgba(11, 17, 32, 0.92) !important;
+    border-color: #1f2937 !important;
+  }
 
+  html.dark [class*="bg-slate-50/"],
+  html.dark [class*="bg-slate-100/"] {
+    background-color: rgba(15, 23, 42, 0.85) !important;
+  }
+
+  html.dark header h1,
+  html.dark header h2,
+  html.dark header [id*="Title"],
+  html.dark header [id*="title"] {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    background: none !important;
+  }
 
 html.dark header ~ div h1,
   html.dark header ~ div h2,
